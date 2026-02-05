@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine?</title>
+    <style>
+        body {
+            background: url('https://img.freepik.com/free-photo/romantic-valentines-day-background-with-hearts-glitter_23-2149330603.jpg') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            color: #ff1493;
+            touch-action: manipulation; /* Helps with touch responsiveness */
+        }
+        .container {
+            text-align: center;
+            background: rgba(255, 240, 245, 0.85);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 20, 147, 0.6);
+            max-width: 90%;
+            position: relative;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+        }
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 15px 40px;
+            font-size: 1.8em;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.4s ease, background 0.3s;
+            user-select: none; /* Prevents text selection on tap */
+        }
+        #yesBtn {
+            background-color: #ff69b4;
+            color: white;
+        }
+        #noBtn {
+            background-color: #ffc0cb;
+            color: #ff1493;
+        }
+        button:hover {
+            transform: scale(1.1);
+        }
+        #response {
+            margin-top: 30px;
+            font-size: 2.2em;
+            display: none;
+        }
+        .cupid {
+            position: absolute;
+            font-size: 4em;
+            animation: fly 8s linear infinite;
+            top: 10%;
+        }
+        @keyframes fly {
+            0% { transform: translateX(-150%) translateY(0); }
+            100% { transform: translateX(150%) translateY(50px); }
+        }
+        .heart {
+            position: absolute;
+            font-size: 2.5em;
+            color: #ff1493;
+            animation: fall 3s linear forwards;
+            pointer-events: none;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .hearts-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .heart-bg {
+            position: absolute;
+            font-size: 1.8em;
+            color: rgba(255, 105, 180, 0.6);
+            animation: fall-bg 20s linear infinite;
+        }
+        @keyframes fall-bg {
+            0% { transform: translateY(-120%) rotate(0deg); }
+            100% { transform: translateY(120%) rotate(1080deg); }
+        }
+        #envelopeContainer {
+            cursor: pointer;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        #envelopeGif {
+            max-width: 80%;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(255, 20, 147, 0.5);
+        }
+        #envelopeFallback {
+            font-size: 3em;
+            display: none;
+        }
+        #content {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts-bg"></div>
+
+    <div class="container">
+        <div id="envelopeContainer">
+            <img id="envelopeGif" src="https://i.pinimg.com/originals/1a/90/ec/1a90ec1bedf4a14f5c8eda916ebf7c7b.gif" alt="Opening Envelope with Hearts" onerror="this.style.display='none'; document.getElementById('envelopeFallback').style.display='block';">
+            <div id="envelopeFallback">Tap here to open your special letter 💌✨</div>
+            <div id="content">
+                <h1>Will you be my Valentine, Rhodah? 💌</h1>
+                <div class="buttons">
+                    <button id="yesBtn">Yes</button>
+                    <button id="noBtn">No</button>
+                </div>
+                <div id="response"></div>
+                <div class="cupid">💘</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function() {
+            // Background falling hearts
+            function createBgHearts() {
+                const bg = document.querySelector('.hearts-bg');
+                for (let i = 0; i < 15; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart-bg';
+                    heart.textContent = '❤️';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.animationDuration = (10 + Math.random() * 15) + 's';
+                    heart.style.animationDelay = Math.random() * 5 + 's';
+                    bg.appendChild(heart);
+                }
+            }
+            createBgHearts();
+
+            // Envelope open (click or touch)
+            const envelope = document.getElementById('envelopeContainer');
+            const content = document.getElementById('content');
+            function openEnvelope(e) {
+                e.preventDefault();
+                content.style.display = 'block';
+                const gif = document.getElementById('envelopeGif');
+                if (gif) gif.style.display = 'none';
+                document.getElementById('envelopeFallback').style.display = 'none';
+                envelope.style.pointerEvents = 'none';
+            }
+            envelope.addEventListener('click', openEnvelope);
+            envelope.addEventListener('touchend', openEnvelope);
+
+            // Button logic
+            let yesSize = 1;
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            const response = document.getElementById('response');
+
+            function handleNo(e) {
+                e.preventDefault();
+                yesSize += 0.4;
+                yesBtn.style.transform = `scale(${yesSize})`;
+                yesBtn.style.zIndex = 10;
+
+                if (yesSize > 10) {
+                    yesBtn.style.position = 'fixed';
+                    yesBtn.style.top = '0';
+                    yesBtn.style.left = '0';
+                    yesBtn.style.width = '100vw';
+                    yesBtn.style.height = '100vh';
+                    yesBtn.style.borderRadius = '0';
+                    yesBtn.style.fontSize = '5em';
+                    noBtn.style.display = 'none';
+                    response.textContent = "Okay okay, you win! Just click Yes already! 😂💖";
+                    response.style.display = 'block';
+                }
+            }
+            noBtn.addEventListener('click', handleNo);
+            noBtn.addEventListener('touchend', handleNo);
+
+            function handleYes(e) {
+                e.preventDefault();
+                response.textContent = "im glag you said yes, spent alot of time making this lol 😭💕";
+                response.style.display = 'block';
+                // Falling hearts
+                for (let i = 0; i < 20; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = '❤️';
+                    heart.style.left = `${Math.random() * 100}vw`;
+                    heart.style.animationDelay = `${Math.random() * 1}s`;
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 3000);
+                }
+            }
+            yesBtn.addEventListener('click', handleYes);
+            yesBtn.addEventListener('touchend', handleYes);
+        });
+    </script>
+</body>
+</html>
